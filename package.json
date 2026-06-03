@@ -1,0 +1,12 @@
+{
+  "name": "youtube-analysis",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node youtube_analysis_server.js",
+    "test": "node --test youtube_analysis_utils.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

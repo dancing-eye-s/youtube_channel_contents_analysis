@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>YouTube Channel Video Collector</title>
+    <meta
+      name="description"
+      content="YouTube 채널 영상 데이터를 수집하고 제목과 설명 키워드로 필터링하는 웹 서비스"
+    />
+    <link rel="stylesheet" href="./youtube_analysis_styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <div class="notice-bar">
+        <span>유튜브 데이터 수집기 by (괄호광고)</span>
+        <button type="button">GUIDE</button>
+      </div>
+
+      <header class="top-bar" aria-label="서비스 정보">
+        <a class="brand" href="#" aria-label="YouTube Channel Video Collector 홈">
+          <span class="brand__mark" aria-hidden="true">YCA</span>
+          <span>YouTube Channel Analysis</span>
+        </a>
+        <nav class="utility-nav" aria-label="사용자 메뉴">
+          <a href="#collector-form">COLLECT</a>
+          <a href="#results-title">RESULT</a>
+        </nav>
+      </header>
+
+      <section class="workbench" aria-labelledby="page-title">
+        <div class="intro">
+          <p class="eyebrow">Channel Analysis Tool</p>
+          <h1 id="page-title">
+            유튜브 채널 속 영상 데이터를 수집하고,<br />
+            특정 키워드로 필터링 할 수 있어요.
+          </h1>
+          <p>
+            제목 또는 설명 키워드 기준으로 선택하여, 채널 속 영상 목록을
+            추출하세요.
+          </p>
+        </div>
+
+        <form class="collector-form" id="collector-form" novalidate>
+          <div class="form-heading">
+            <p class="eyebrow">Collector</p>
+          </div>
+
+          <label class="field" for="api-key">
+            <span class="field__label">YouTube Data API Key</span>
+            <input
+              id="api-key"
+              name="apiKey"
+              type="password"
+              autocomplete="off"
+              placeholder="API KEY를 입력해주세요"
+              required
+            />
+          </label>
+
+          <button class="secondary-action" id="diagnose-key" type="button">
+            API Key 진단
+          </button>
+
+          <label class="field" for="channel-input">
+            <span class="field__label">채널 ID</span>
+            <input
+              id="channel-input"
+              name="channelInput"
+              type="text"
+              autocomplete="off"
+              pattern="^@[a-zA-Z0-9._-]{3,}$"
+              placeholder="채널ID는 채널 url주소 속 @OOO을 확인하세요."
+              title="채널 ID는 @abcdefg 같은 형식으로 입력해주세요."
+              required
+            />
+          </label>
+
+          <label class="field" for="keywords">
+            <span class="field__label">키워드</span>
+            <textarea
+              id="keywords"
+              name="keywords"
+              placeholder="필터링하고 싶은 키워드를 입력하세요."
+              rows="3"
+            ></textarea>
+          </label>
+
+          <details class="advanced-options" open>
+            <summary>필터 및 정렬 설정</summary>
+
+            <fieldset class="segmented-control">
+              <legend>키워드 대상</legend>
+              <label>
+                <input type="radio" name="keywordTarget" value="title" />
+                <span>제목</span>
+              </label>
+              <label>
+                <input type="radio" name="keywordTarget" value="description" />
+                <span>설명</span>
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="keywordTarget"
+                  value="title_or_description"
+                  checked
+                />
+                <span>제목 또는 설명</span>
+              </label>
+            </fieldset>
+
+            <fieldset class="segmented-control two-up">
+              <legend>매칭 방식</legend>
+              <label>
+                <input type="radio" name="keywordMatchMode" value="any" checked />
+                <span>하나라도 포함</span>
+              </label>
+              <label>
+                <input type="radio" name="keywordMatchMode" value="all" />
+                <span>모두 포함</span>
+              </label>
+            </fieldset>
+
+            <label class="toggle-row">
+              <input id="case-sensitive" name="caseSensitive" type="checkbox" />
+              <span>대소문자 구분</span>
+            </label>
+
+            <div class="field-grid">
+              <label class="field" for="published-after">
+                <span class="field__label">게시일 시작</span>
+                <input id="published-after" name="publishedAfter" type="date" />
+              </label>
+
+              <label class="field" for="published-before">
+                <span class="field__label">게시일 종료</span>
+                <input id="published-before" name="publishedBefore" type="date" />
+              </label>
+            </div>
+
+            <div class="field-grid">
+              <label class="field" for="max-videos">
+                <span class="field__label">최대 수집 개수</span>
+                <input
+                  id="max-videos"
+                  name="maxVideos"
+                  type="number"
+                  min="1"
+                  max="5000"
+                  value="200"
+                />
+              </label>
+
+              <label class="toggle-row align-end">
+                <input id="collect-all" name="collectAll" type="checkbox" />
+                <span>전체 수집</span>
+              </label>
+            </div>
+
+            <div class="field-grid">
+              <label class="field" for="sort-by">
+                <span class="field__label">정렬 기준</span>
+                <select id="sort-by" name="sortBy">
+                  <option value="search_rank">수집 순서</option>
+                  <option value="published_at">게시일</option>
+                  <option value="duration_readable">영상 길이</option>
+                  <option value="view_count" selected>조회수</option>
+                  <option value="comment_count">댓글수</option>
+                  <option value="like_count">좋아요수</option>
+                  <option value="dislike_count">싫어요수</option>
+                </select>
+              </label>
+
+              <label class="field" for="sort-order">
+                <span class="field__label">정렬 방향</span>
+                <select id="sort-order" name="sortOrder">
+                  <option value="desc" selected>내림차순</option>
+                  <option value="asc">오름차순</option>
+                </select>
+              </label>
+            </div>
+          </details>
+
+          <button class="primary-action" id="submit-button" type="submit" disabled>
+            수집 시작
+          </button>
+        </form>
+      </section>
+
+      <section class="status-panel" aria-live="polite" aria-atomic="true">
+        <div>
+          <span class="status-dot" aria-hidden="true"></span>
+          <p id="status-message">작업 대기 중</p>
+        </div>
+      </section>
+
+      <section class="results-panel" aria-labelledby="results-title">
+        <div class="section-heading">
+          <p class="eyebrow">Result Preview</p>
+          <h2 id="results-title" class="visually-hidden">결과</h2>
+        </div>
+
+        <div class="empty-state" id="results-content">
+          <p>아직 생성된 결과가 없습니다.</p>
+        </div>
+      </section>
+    </main>
+
+    <script src="./youtube_analysis_script.js"></script>
+  </body>
+</html>
